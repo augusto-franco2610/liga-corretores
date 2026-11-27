@@ -1,0 +1,14 @@
+    // ===== Liga dos Corretores (Vale do Bosque) =====
+    // Ranking e pontos: leitura aberta (sem login). Alteração: só administradores.
+    match /liga_corretores/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /liga_lancs/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    // Observações dos lançamentos (nomes de clientes): só administradores.
+    match /liga_obs/{id} {
+      allow read, write: if isAdmin();
+    }

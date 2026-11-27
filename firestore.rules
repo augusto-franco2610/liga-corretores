@@ -1,0 +1,77 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function profilePath() { return /databases/$(db)/documents/users/$(myEmail()); }
+    function isOwner() { return signedIn() && myEmail() == '1imovjund@gmail.com'; }
+    function isMember() {
+      return signedIn() && exists(profilePath()) && get(profilePath()).data.ativo == true;
+    }
+    function isAdmin() {
+      return isOwner() || (isMember() && get(profilePath()).data.papel == 'admin');
+    }
+    function isViewer() {
+      return isMember() && get(profilePath()).data.papel == 'visualizador';
+    }
+    function leadOf(id) { return get(/databases/$(db)/documents/leads/$(id)).data; }
+    // Pode trabalhar no cliente: designado a ele, ou gestor do corretor do cliente
+    function canWork(lead) {
+      return isMember() && get(profilePath()).data.papel != 'visualizador' && (
+        lead.responsavel == myEmail()
+        || (get(profilePath()).data.papel == 'gestor'
+            && lead.corretor in get(profilePath()).data.get('corretores', []))
+      );
+    }
+
+    // Pessoas com acesso
+    match /users/{uid} {
+      allow read: if isAdmin() || isViewer() || (signedIn() && uid == myEmail());
+      allow write: if isAdmin();
+    }
+
+    // Listas configuráveis (produtos etc.)
+    match /config/{doc} {
+      allow read: if isAdmin() || isMember();
+      allow write: if isAdmin();
+    }
+
+    // Clientes
+    match /leads/{id} {
+      allow read: if isAdmin() || isViewer() || canWork(resource.data);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (canWork(resource.data)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+                 ['produto', 'etapa', 'motivoDescarte', 'atualizadoEm', 'atualizadoPor',
+                  'ultimoFeedback', 'ultimoFeedbackEm', 'qtdFeedbacks',
+                  'compraOutra', 'compraOutraEm', 'compraOutraPor',
+                  'reativado', 'reativadoEm', 'reativadoPor']));
+
+      match /feedbacks/{fid} {
+        allow read: if isAdmin() || canWork(leadOf(id));
+        allow create: if request.resource.data.autor == myEmail()
+          && (isAdmin() || canWork(leadOf(id)));
+        allow update, delete: if isAdmin();
+      }
+    }
+  
+    // ===== Liga dos Corretores (Vale do Bosque) =====
+    // Ranking e pontos: leitura aberta (sem login). Alteração: só administradores.
+    match /liga_corretores/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /liga_lancs/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    // Observações dos lançamentos (nomes de clientes): só administradores.
+    match /liga_obs/{id} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
