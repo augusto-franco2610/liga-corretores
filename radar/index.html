@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Radar Vale do Bosque</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#163a28">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Radar VB">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: painel de plantão, direto e de trabalho — o coordenador olha e decide.
+   IDEA: o "Radar do plantão" do WhatsApp virando quadro de resultados do stand no bosque.
+   PICTURE: a caixa de colar o radar com a leitura ao lado; na análise, gráfico diário e rankings.
+   COLOUR and TYPE: verde-floresta dominante (Barreto), madeira/âmbar para as outras imobiliárias, coral de destaque; Sora + Inter.
+   LAYOUT: faixa título com abas; colar + conferir lado a lado; análise com KPIs, gráfico e rankings. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7f2,#0c1611);--card:light-dark(#ffffff,#14231b);--ink:light-dark(#13241a,#e6efe8);--mut:light-dark(#5b6d62,#93a89a);
+--line:light-dark(#dbe4dc,#243a2d);--band:#163a28;--bandInk:#eef6ef;--b:#2f8a57;--p:#c98a2e;--acc:#e0573a;--soft:light-dark(#e9f2ea,#1b2f23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4.5vw,44px)}h2{font-size:22px}h3{font-size:17px}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+header{background:var(--band);color:var(--bandInk);position:relative;overflow:hidden;padding-bottom:0;padding-top:max(clamp(20px,3vw,40px),calc(env(safe-area-inset-top) + 12px))}
+main{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.auth{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:13px;color:#b9d3c0}
+.auth button{background:#ffffff1f;color:#fff;border:1px solid #ffffff40;border-radius:999px;padding:8px 14px;font:600 14px Inter;cursor:pointer;min-height:40px}
+.lock{padding:18px;border-radius:14px;background:var(--soft);margin-bottom:16px}
+.lock[hidden]{display:none}
+header svg.trees{position:absolute;right:0;bottom:0;width:min(620px,70%);height:150px;pointer-events:none}
+header p{margin:6px 0 18px;color:#b9d3c0;max-width:52ch}
+.wrap{max-width:1240px;margin:0 auto;position:relative}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;color:#cfe3d5;border:0;border-radius:12px 12px 0 0;padding:12px 18px;font:600 16px Inter;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.status{font-size:13px;color:#b9d3c0;margin-bottom:10px}
+section[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
+label{display:grid;gap:5px;font-size:14px;font-weight:600}
+input,select,textarea{font:16px Inter;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+textarea{min-height:360px;resize:vertical;font:15px/1.45 Inter}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 14px;font:500 15px Inter;cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--b);border-color:var(--b);color:#fff}
+.btn{border:0;border-radius:12px;padding:12px 20px;font:600 16px Inter;cursor:pointer;min-height:44px;background:var(--b);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--acc)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toast{font-size:14px;color:var(--b);font-weight:600}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:16px;align-items:start}
+.chk{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px;font-size:14px}
+.chk li::before{content:"✓ ";color:var(--b);font-weight:700}.chk li.bad::before{content:"! ";color:var(--acc)}.chk li.bad{color:var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font:700 clamp(26px,3.4vw,36px)/1.1 Sora;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi.hl{background:var(--b);border-color:var(--b);color:#fff}.kpi.hl span{color:#dff0e5}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:16px;margin-top:16px}
+.fig{position:relative;min-height:280px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:6px 0 10px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.bars{display:grid;gap:8px;margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(0,10em) 1fr 3.6em;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:14px;background:var(--soft);border-radius:7px;overflow:hidden}.bar .t i{display:block;height:100%;background:var(--p);border-radius:7px}
+.bar .n{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar.me .l{font-weight:700;color:var(--b)}.bar.me .t i{background:var(--b)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.me td{background:var(--soft);font-weight:600}
+.up{color:var(--b);font-weight:600}.down{color:var(--acc);font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.filters label{font-weight:500}
+.empty{color:var(--mut);padding:16px 0}
+.sub{color:var(--mut);font-size:14px;margin:4px 0 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}
+.modal[hidden]{display:none}.modal .card{max-width:440px;width:100%}
+.pie{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center;margin-top:10px}
+.pfig{min-height:320px}
+.pleg{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.pleg li{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
+.pleg li i{width:14px;height:14px;border-radius:4px}.pleg li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pleg li b,.pleg li em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.pleg li em{color:var(--mut);min-width:3.4em}
+.pleg li.me span,.pleg li.me b{color:var(--b);font-weight:700}
+@media(max-width:700px){.pie{grid-template-columns:1fr}.pfig{min-height:280px}}
+pre,.scroll{overflow-x:auto}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}nav button{padding:10px 12px}textarea{min-height:260px}}
+@media(prefers-reduced-motion:no-preference){.bar .t i{transition:width .5s ease}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band">
+<svg class="trees" viewBox="0 0 620 150" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<defs><g id="tr"><path d="M0 0 L-26 52 L-12 52 L-34 96 L-14 96 L-40 140 L40 140 L14 96 L34 96 L12 52 L26 52 Z"/></g></defs>
+<g fill="#1f4d35"><use href="#tr" x="60" y="22"/><use href="#tr" x="170" y="6"/><use href="#tr" x="300" y="16"/><use href="#tr" x="430" y="0"/><use href="#tr" x="560" y="12"/></g>
+<g fill="#2a6646"><use href="#tr" x="115" y="40"/><use href="#tr" x="240" y="34"/><use href="#tr" x="370" y="44"/><use href="#tr" x="500" y="30"/></g>
+<rect x="0" y="146" width="620" height="4" fill="#0f2a1c"/></svg>
+<div class="wrap">
+<h1>Radar do plantão · Vale do Bosque</h1>
+<p>Cole o radar diário do WhatsApp e acompanhe as visitas por imobiliária, a fatia da Barreto e o ranking dos corretores.</p>
+<div class="status" id="status">Conectando…</div>
+<div class="auth"><button id="authBtn" type="button">Entrar (coordenação)</button><span id="who"></span></div>
+<nav role="tablist">
+<button role="tab" data-tab="lancar" aria-selected="true">Lançar radar</button>
+<button role="tab" data-tab="analise" aria-selected="false">Análise</button>
+<button role="tab" data-tab="historico" aria-selected="false">Histórico</button>
+</nav></div></header>
+
+<main class="band"><div class="wrap">
+
+<section id="lancar">
+<div class="lock" id="lock"><b>Só a coordenação lança radares.</b> Toque em "Entrar (coordenação)" lá em cima com o Google da coordenação. A análise e o histórico ficam abertos para todos.</div>
+<div class="split">
+<div class="card">
+<h2>Cole o radar do dia</h2>
+<p class="sub">Copie a mensagem inteira do WhatsApp e cole aqui. O app lê sozinho a data, o total, as empresas e os corretores da Barreto.</p>
+<textarea id="txt" style="margin-top:12px" placeholder="Boa noite! Segue o Radar do plantão do Vale do Bosque – 28/11 (sábado).&#10;&#10;📊 Total de visitas: 119&#10;&#10;Empresas:&#10;• My Brokers: 50&#10;…"></textarea>
+</div>
+<div class="card" id="conf">
+<h2>Conferência</h2>
+<p class="sub" id="confVazio">A leitura aparece aqui assim que você colar o radar.</p>
+<div id="confOk" hidden>
+<div class="actions" style="margin-top:12px"><label style="flex:1 1 180px">Data do plantão<input type="date" id="dataR"></label></div>
+<ul class="chk" id="chk"></ul>
+<details open><summary id="sumEmp">Empresas</summary><div class="bars" id="pEmp"></div></details>
+<details open style="margin-top:10px"><summary id="sumBar">Corretores Barreto</summary><div id="pBar"></div></details>
+<div class="actions" style="margin-top:16px"><button class="btn" id="btnSalvar" type="button">Salvar radar</button><span class="toast" id="toast" role="status"></span></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="analise" hidden>
+<div class="filters card">
+<div class="seg" id="per"><button data-p="7" aria-pressed="false">7 dias</button><button data-p="mes" aria-pressed="true">Este mês</button><button data-p="mesant" aria-pressed="false">Mês passado</button><button data-p="30" aria-pressed="false">30 dias</button><button data-p="tudo" aria-pressed="false">Tudo</button></div>
+<label>De<input type="date" id="de"></label><label>Até<input type="date" id="ate"></label>
+</div>
+<h2 style="margin-top:20px" id="titAn">Resumo</h2>
+<div class="kpis" id="kpis"></div>
+<div class="card"><h3>Visitas por dia</h3><div class="legend"><span><i style="background:var(--b)"></i>Barreto</span><span><i style="background:var(--p)"></i>Outras imobiliárias</span></div><div class="fig"><svg id="svgDia"></svg></div></div>
+<div class="card" style="margin-top:16px"><h3>Fatia de cada imobiliária</h3><p class="sub" id="concTxt"></p><div class="pie"><div class="fig pfig"><svg id="svgPie" role="img" aria-label="Gráfico de pizza das visitas por imobiliária"></svg></div><ul class="pleg" id="pLeg"></ul></div></div>
+<div class="card" style="margin-top:16px"><h3>Ranking de imobiliárias</h3><p class="sub">Soma do período, fatia do total, média por plantão e quantos dias cada uma apareceu.</p><div class="scroll"><table class="stack" id="tImob"></table></div></div>
+<div class="grid2">
+<div class="card"><h3>Corretores da Barreto</h3><p class="sub">Visitas trazidas no período, com a equipe de cada um.</p><div class="scroll"><table class="stack" id="tCor"></table></div></div>
+<div class="card"><h3>Barreto por equipe</h3><div id="bEq" class="bars"></div><h3 style="margin-top:22px">Fatia da Barreto por dia</h3><div id="bFatia" class="bars"></div></div>
+<div class="card"><h3>Média de visitas por dia da semana</h3><div id="bSem" class="bars"></div></div>
+</div>
+</section>
+
+<section id="historico" hidden>
+<div class="filters card"><button class="btn ghost" id="btnCsv" type="button">Copiar planilha (CSV)</button><span class="toast" id="toastCsv"></span></div>
+<div class="card scroll" style="margin-top:14px"><table class="stack" id="tHist"></table></div>
+</section>
+</div></main>
+
+<div class="modal" id="modal" hidden><div class="card"><h3 id="mTit"></h3><p id="mTxt" class="sub"></p><div class="actions" style="margin-top:14px"><button class="btn" id="mSim"></button><button class="btn ghost" id="mNao">Cancelar</button></div></div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, deleteDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyBvpt12SiwXXdUbcIu3G0O1d6v0hZZrzpk",authDomain:"painel-clientes-9e7c1.firebaseapp.com",projectId:"painel-clientes-9e7c1",storageBucket:"painel-clientes-9e7c1.firebasestorage.app",messagingSenderId:"195889851776",appId:"1:195889851776:web:fbaac0a6fd16ca9a95e565"};
+const ADMIN_EMAIL="1imovjund@gmail.com",COL="radar_vb";
+const fbApp=initializeApp(firebaseConfig),fs=getFirestore(fbApp),auth=getAuth(fbApp);
+let canWrite=false;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const isBar=n=>key(n).startsWith('barreto');
+const br=d=>d?d.split('-').reverse().join('/'):'';
+const DS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const dow=d=>new Date(d+'T12:00').getDay();
+const hoje=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+let radares=[],parsed=null,periodo='mes',modalFn=null;
+
+/* ---------- leitura do radar ---------- */
+function parse(t){
+  const r={data:'',total:null,totalBarreto:null,empresas:[],barreto:[]};let modo='',equipe='';
+  const m=t.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);
+  if(m){const now=new Date();let y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):now.getFullYear();
+    let d=`${y}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`;if(!m[3]&&d>hoje())d=`${y-1}${d.slice(4)}`;r.data=d}
+  for(let raw of t.split(/\r?\n/)){
+    const l=raw.replace(/^[^\p{L}\p{N}]+/u,'').replace(/[*_~]/g,'').trim();if(!l)continue;const k=key(l);
+    let mt;
+    if(/^total de visitas/.test(k)&&(mt=l.match(/(\d+)/))){r.total=+mt[1];continue}
+    if(/^total barreto/.test(k)&&(mt=l.match(/(\d+)/))){r.totalBarreto=+mt[1];continue}
+    if(/^empresas\s*:?\s*$/.test(k)||/^imobiliarias\s*:?\s*$/.test(k)){modo='E';continue}
+    if(/^corretores/.test(k)){modo='B';equipe='';continue}
+    const it=l.match(/^(.+?)\s*[:\-–]\s*(\d+)\b/);
+    if(modo==='E'&&it){r.empresas.push({nome:it[1].trim(),n:+it[2]});continue}
+    if(modo==='B'){
+      if(it){r.barreto.push({equipe:equipe||'Sem equipe',corretor:it[1].trim(),n:+it[2]});continue}
+      const h=l.match(/^(.+?)\s*:\s*$/);if(h){equipe=h[1].trim();continue}
+    }
+  }
+  return r}
+
+function checar(r){const c=[];const sE=r.empresas.reduce((a,x)=>a+x.n,0),sB=r.barreto.reduce((a,x)=>a+x.n,0);
+  const eB=r.empresas.filter(x=>isBar(x.nome)).reduce((a,x)=>a+x.n,0);
+  c.push([!!r.data,r.data?`Data lida: ${br(r.data)} (${DS[dow(r.data)]})`:'Não achei a data. Escolha acima.']);
+  if(r.total!=null)c.push([r.total===sE,`Total do radar ${r.total} · soma das empresas ${sE}${r.total===sE?'':' — não bate'}`]);
+  else c.push([true,`Soma das empresas: ${sE} (o radar não trouxe o total)`]);
+  c.push([r.empresas.length>0,`${r.empresas.length} empresas lidas`]);
+  if(r.barreto.length){c.push([sB===eB,`Corretores Barreto somam ${sB} · Barreto nas empresas ${eB}${sB===eB?'':' — não bate'}`]);
+    if(r.totalBarreto!=null&&r.totalBarreto!==sB)c.push([false,`"Total Barreto" diz ${r.totalBarreto}, mas os corretores somam ${sB}`])}
+  const vistos={};r.barreto.forEach(x=>{const k=x.equipe+'|'+key(x.corretor);vistos[k]=(vistos[k]||0)+1});
+  Object.entries(vistos).filter(([,v])=>v>1).forEach(([k])=>{const[e,n]=k.split('|');c.push([false,`"${r.barreto.find(x=>key(x.corretor)===n).corretor}" aparece ${vistos[k]}x na equipe ${e}. Se forem pessoas diferentes, diferencie (ex.: Carlos S.); se for a mesma, as visitas serão somadas.`])});
+  if(radares.some(x=>x.data===($('#dataR').value||r.data)))c.push([false,'Já existe radar salvo para essa data: salvar vai substituir.']);
+  return c}
+
+function mostra(){const t=$('#txt').value;if(!t.trim()){parsed=null;$('#confOk').hidden=true;$('#confVazio').hidden=false;return}
+  const r=parse(t);parsed=r;$('#confVazio').hidden=true;$('#confOk').hidden=false;
+  if(r.data&&document.activeElement!==$('#dataR'))$('#dataR').value=r.data;
+  $('#chk').innerHTML=checar(r).map(([ok,tx])=>`<li class="${ok?'':'bad'}">${esc(tx)}</li>`).join('');
+  const emp=[...r.empresas].sort((a,b)=>b.n-a.n);const mx=Math.max(1,...emp.map(x=>x.n));
+  $('#sumEmp').textContent=`Empresas (${emp.length})`;
+  $('#pEmp').innerHTML=emp.map(x=>`<div class="bar${isBar(x.nome)?' me':''}"><span class="l">${esc(x.nome)}</span><span class="t"><i style="width:${x.n*100/mx}%"></i></span><span class="n">${x.n}</span></div>`).join('')||'<p class="empty">Nenhuma empresa lida.</p>';
+  const eqs=[...new Set(r.barreto.map(x=>x.equipe))];
+  $('#sumBar').textContent=`Corretores Barreto (${r.barreto.reduce((a,x)=>a+x.n,0)} visitas)`;
+  $('#pBar').innerHTML=eqs.map(e=>`<p style="margin:10px 0 4px;font-weight:600">${esc(e)}</p><div class="bars" style="margin:0">${r.barreto.filter(x=>x.equipe===e).map(x=>`<div class="bar me"><span class="l">${esc(x.corretor)}</span><span class="t"><i style="width:${x.n*100/Math.max(1,...r.barreto.map(y=>y.n))}%"></i></span><span class="n">${x.n}</span></div>`).join('')}</div>`).join('')||'<p class="empty">Nenhum corretor da Barreto lido.</p>';
+  $('#btnSalvar').disabled=!r.empresas.length}
+$('#txt').oninput=mostra;$('#dataR').onchange=()=>{const v=$('#txt').value;if(v)mostra()};
+
+$('#btnSalvar').onclick=()=>{if(!parsed||!canWrite)return;const data=$('#dataR').value;if(!data){$('#toast').textContent='Escolha a data do plantão.';return}
+  const doc={data,total:parsed.total??parsed.empresas.reduce((a,x)=>a+x.n,0),empresas:parsed.empresas,barreto:parsed.barreto,texto:$('#txt').value.slice(0,6000),salvo:Date.now()};
+  const go=async()=>{$('#btnSalvar').disabled=true;try{await salvar(data,doc);$('#txt').value='';mostra();$('#toast').textContent=`Radar de ${br(data)} salvo.`;setTimeout(()=>$('#toast').textContent='',4000)}
+    catch(e){$('#toast').textContent='Não foi possível salvar: '+(e?.message||'sem permissão')}$('#btnSalvar').disabled=false};
+  if(radares.some(x=>x.data===data))confirma(`Substituir o radar de ${br(data)}?`,'O radar salvo antes para essa data será trocado por este.','Substituir',go);else go()};
+
+/* ---------- dados ---------- */
+async function salvar(id,o){await setDoc(doc(fs,COL,id),o)}
+async function apagar(id){await deleteDoc(doc(fs,COL,id))}
+function docs(s){const a=Array.isArray(s)?s:(s?.docs||[]);return a.map(d=>{const v=typeof d.data==='function'?d.data():(d.data||d);return{...v,id:d.id||v.id}})}
+function refresh(){radares.sort((a,b)=>a.data.localeCompare(b.data));if(!$('#analise').hidden)renderAn();if(!$('#historico').hidden)renderHist();if($('#txt').value)mostra()}
+
+function confirma(t,tx,bt,fn){$('#mTit').textContent=t;$('#mTxt').textContent=tx;$('#mSim').textContent=bt;modalFn=fn;$('#modal').hidden=false;$('#mSim').focus()}
+$('#mNao').onclick=()=>{$('#modal').hidden=true;modalFn=null};$('#mSim').onclick=()=>{$('#modal').hidden=true;const f=modalFn;modalFn=null;f&&f()};
+
+function tab(n){$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===n));['lancar','analise','historico'].forEach(s=>$('#'+s).hidden=s!==n);
+  if(n==='analise')renderAn();if(n==='historico')renderHist();try{history.replaceState(null,'','#'+n)}catch(e){}}
+$$('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+
+/* ---------- análise ---------- */
+function faixa(){const d=new Date(),f=x=>{x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};
+  if(periodo==='custom')return[$('#de').value||'0000',$('#ate').value||'9999'];
+  if(periodo==='tudo')return['0000','9999'];
+  if(periodo==='mes')return[hoje().slice(0,8)+'01',hoje()];
+  if(periodo==='mesant')return[f(new Date(d.getFullYear(),d.getMonth()-1,1)),f(new Date(d.getFullYear(),d.getMonth(),0))];
+  const s=new Date(d);s.setDate(d.getDate()-(+periodo-1));return[f(s),hoje()]}
+$$('#per button').forEach(b=>b.onclick=()=>{periodo=b.dataset.p;$$('#per button').forEach(x=>x.setAttribute('aria-pressed',x===b));const[a,z]=faixa();$('#de').value=a==='0000'?'':a;$('#ate').value=z==='9999'?'':z;renderAn()});
+['#de','#ate'].forEach(s=>$(s).onchange=()=>{periodo='custom';$$('#per button').forEach(x=>x.setAttribute('aria-pressed',false));renderAn()});
+
+const pct=(a,b,dec=0)=>b?(a*100/b).toFixed(dec).replace('.',',')+'%':'–';
+const num=(v,dec=1)=>Number(v).toFixed(dec).replace('.',',');
+const totR=r=>r.total||r.empresas.reduce((a,x)=>a+x.n,0);
+const barR=r=>r.empresas.filter(x=>isBar(x.nome)).reduce((a,x)=>a+x.n,0);
+function bars(el,rows,mxv){const mx=mxv||Math.max(1,...rows.map(r=>r[1]));
+  el.innerHTML=rows.length?rows.map(([l,n,lab,me])=>`<div class="bar${me?' me':''}"><span class="l" title="${esc(l)}">${esc(l)}</span><span class="t"><i style="width:${Math.min(100,n*100/mx)}%"></i></span><span class="n">${esc(lab??n)}</span></div>`).join(''):'<p class="empty">Sem radares no período.</p>'}
+
+function renderAn(){
+  const[a,z]=faixa();if(!$('#de').value&&a!=='0000'){$('#de').value=a;$('#ate').value=z}
+  const L=radares.filter(r=>r.data>=a&&r.data<=z);const dias=L.length;
+  const tot=L.reduce((s,r)=>s+totR(r),0),bar=L.reduce((s,r)=>s+barR(r),0);
+  const im=new Map();L.forEach(r=>r.empresas.forEach(e=>{const k=key(e.nome);const o=im.get(k)||{nome:e.nome,n:0,dias:0,max:0};o.n+=e.n;o.dias++;o.max=Math.max(o.max,e.n);im.set(k,o)}));
+  const rk=[...im.values()].sort((x,y)=>y.n-x.n);const posB=rk.findIndex(x=>isBar(x.nome))+1;
+  /* período anterior de mesmo tamanho para comparar */
+  let prevTot=null;if(a!=='0000'&&L.length){const da=new Date(a+'T12:00'),dz=new Date(z+'T12:00');const len=Math.round((dz-da)/864e5)+1;const pa=new Date(da);pa.setDate(da.getDate()-len);const pz=new Date(da);pz.setDate(da.getDate()-1);
+    const P=radares.filter(r=>r.data>=pa.toISOString().slice(0,10)&&r.data<=pz.toISOString().slice(0,10));if(P.length)prevTot={t:P.reduce((s,r)=>s+totR(r),0),b:P.reduce((s,r)=>s+barR(r),0),d:P.length}}
+  $('#titAn').textContent=dias?`${tot} visitas em ${dias} plantão${dias>1?'ões':''} · Barreto com ${pct(bar,tot,1)}${posB?` (${posB}º lugar)`:''}`:'Nenhum radar no período';
+  const vs=(cur,prev)=>prev==null?'':(cur>=prev?` · <span class="up">▲ ${num(cur-prev,0)}</span>`:` · <span class="down">▼ ${num(prev-cur,0)}</span>`);
+  const k=[[tot,'visitas no período'+(prevTot?vs(tot,prevTot.t)+' vs. período anterior':'')],[dias?num(tot/dias):'–','média de visitas por plantão'],[bar,'visitas da Barreto'+(prevTot?vs(bar,prevTot.b):''),1],[pct(bar,tot,1),'fatia da Barreto no total',1],[posB?posB+'º':'–','posição da Barreto entre as imobiliárias'],[rk.length,'imobiliárias que trouxeram cliente'],[rk[0]?pct(rk[0].n,tot):'–',rk[0]?`só da ${rk[0].nome}, a líder`:'líder do período']];
+  $('#kpis').innerHTML=k.map(([n,t,hl])=>`<div class="kpi${hl?' hl':''}"><b>${esc(n)}</b><span>${t.includes('<span')?t.replace(/^([^<]*)/,m=>esc(m)):esc(t)}</span></div>`).join('');
+  diaData=L.map(r=>({k:r.data,b:barR(r),o:totR(r)-barR(r)}));draw();
+  $('#tImob').innerHTML='<thead><tr><th>#</th><th>Imobiliária</th><th class="n">Visitas</th><th class="n">Fatia</th><th class="n">Média/plantão</th><th class="n">Dias presente</th><th class="n">Melhor dia</th></tr></thead><tbody>'+
+    (rk.length?rk.map((x,i)=>`<tr class="${isBar(x.nome)?'me':''}"><td>${i+1}º</td><td>${esc(x.nome)}</td><td class="n">${x.n}</td><td class="n">${pct(x.n,tot,1)}</td><td class="n">${num(x.n/dias)}</td><td class="n">${x.dias} de ${dias}</td><td class="n">${x.max}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">Sem radares no período.</td></tr>')+'</tbody>';
+  const cm=new Map();L.forEach(r=>(r.barreto||[]).forEach(c=>{const kk=key(c.corretor);const o=cm.get(kk)||{nome:c.corretor,eq:new Set(),n:0,dias:new Set()};o.n+=c.n;o.eq.add(c.equipe);o.dias.add(r.data);cm.set(kk,o)}));
+  const cr=[...cm.values()].sort((x,y)=>y.n-x.n);const bt=cr.reduce((s,x)=>s+x.n,0);
+  $('#tCor').innerHTML='<thead><tr><th>#</th><th>Corretor</th><th>Equipe</th><th class="n">Visitas</th><th class="n">% da Barreto</th><th class="n">Dias com visita</th></tr></thead><tbody>'+
+    (cr.length?cr.map((x,i)=>`<tr><td>${i+1}º</td><td><b>${esc(x.nome)}</b></td><td>${esc([...x.eq].join(', '))}</td><td class="n">${x.n}</td><td class="n">${pct(x.n,bt)}</td><td class="n">${x.dias.size}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Sem visitas da Barreto no período.</td></tr>')+'</tbody>';
+  const em=new Map();L.forEach(r=>(r.barreto||[]).forEach(c=>em.set(c.equipe,(em.get(c.equipe)||0)+c.n)));
+  bars($('#bEq'),[...em.entries()].sort((x,y)=>y[1]-x[1]).map(([e,n])=>[e,n,`${n}`,1]));
+  bars($('#bFatia'),L.slice(-14).map(r=>{const f=totR(r)?barR(r)*100/totR(r):0;return[`${br(r.data).slice(0,5)} ${DS[dow(r.data)]}`,f,pct(barR(r),totR(r)),1]}),Math.max(10,...L.map(r=>totR(r)?barR(r)*100/totR(r):0)));
+  const sem=[1,2,3,4,5,6,0].map(d=>{const R=L.filter(r=>dow(r.data)===d);return[DS[d]+(R.length?` (${R.length})`:''),R.length?R.reduce((s,r)=>s+totR(r),0)/R.length:0]});
+  bars($('#bSem'),dias?sem.map(([l,v])=>[l,v,v?num(v):'–']):[]);
+  const top3=rk.slice(0,3).reduce((s,x)=>s+x.n,0);
+  $('#concTxt').textContent=rk.length?`As 3 maiores imobiliárias trouxeram ${pct(top3,tot)} das visitas. As outras ${Math.max(0,rk.length-3)} dividem o restante.`:'';
+  /* pizza: até 8 fatias + "Demais"; a Barreto sempre aparece com fatia própria */
+  const CORES=['#c98a2e','#5f7f8c','#a3593d','#d9b26a','#7d6aa8','#8a5a2b','#4f9a9a','#b5677d','#9aa3a0'];
+  let fat=rk.slice(0,8);const bx=rk.find(x=>isBar(x.nome));if(bx&&!fat.includes(bx))fat=rk.slice(0,7).concat(bx);
+  const resto=rk.filter(x=>!fat.includes(x));let ci=0;
+  pieData=fat.map(x=>({nome:x.nome,n:x.n,cor:isBar(x.nome)?'var(--b)':CORES[ci++%CORES.length],me:isBar(x.nome)}));
+  if(resto.length)pieData.push({nome:`Demais (${resto.length})`,n:resto.reduce((s,x)=>s+x.n,0),cor:'light-dark(#c9d2cb,#3a4a40)',tit:resto.map(x=>`${x.nome}: ${x.n}`).join(', ')});
+  pieTot=tot;
+  $('#pLeg').innerHTML=pieData.map(p=>`<li class="${p.me?'me':''}" title="${esc(p.tit||'')}"><i style="background:${p.cor}"></i><span>${esc(p.nome)}</span><b>${p.n}</b><em>${pct(p.n,tot,1)}</em></li>`).join('');
+  drawPie();
+}
+let pieData=[],pieTot=0;const psvg=$('#svgPie');
+function drawPie(){const W=psvg.clientWidth,H=psvg.clientHeight;if(!W)return;
+  if(!pieTot){psvg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="14">Sem radares no período</text>`;return}
+  const cx=W/2,cy=H/2,R=Math.min(W,H)/2-8;let a0=-Math.PI/2,s='',lab='';
+  const pt=(a,r)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];
+  pieData.forEach(p=>{const f=p.n/pieTot,a1=a0+f*2*Math.PI;const off=p.me?8:0,am=(a0+a1)/2,dx=off*Math.cos(am),dy=off*Math.sin(am);
+    const[x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R);
+    const d=f>=.9999?`M${cx-R} ${cy}a${R} ${R} 0 1 0 ${2*R} 0a${R} ${R} 0 1 0 ${-2*R} 0`:`M${cx} ${cy}L${x0} ${y0}A${R} ${R} 0 ${f>.5?1:0} 1 ${x1} ${y1}Z`;
+    s+=`<path d="${d}" style="fill:${p.cor};stroke:var(--card)" stroke-width="2" transform="translate(${dx} ${dy})"><title>${esc(p.nome)}: ${p.n} visitas (${pct(p.n,pieTot,1)})</title></path>`;
+    if(f>=.06){const[lx,ly]=pt(am,R*.64);lab+=`<text x="${lx+dx}" y="${ly+dy+5}" text-anchor="middle" font-size="${R>120?15:13}" font-weight="700" fill="#fff" style="paint-order:stroke" stroke="rgba(0,0,0,.25)" stroke-width="2">${pct(p.n,pieTot)}</text>`}
+    a0=a1});
+  psvg.innerHTML=s+lab}
+const pro=new ResizeObserver(drawPie);pro.observe(psvg);
+
+let diaData=null;const svg=$('#svgDia');
+function draw(){if(!diaData)return;const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  if(!diaData.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="14">Sem radares no período</text>`;return}
+  const pl=34,pb=26,pt=18,n=diaData.length,mx=Math.max(5,...diaData.map(x=>x.b+x.o));const bw=(W-pl)/n;const y=v=>pt+(H-pt-pb)*(1-v/mx);let s='';
+  const step=Math.max(1,Math.ceil(mx/4/10)*10);for(let t=0;t<=mx;t+=step)s+=`<line x1="${pl}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="currentColor" opacity=".12"/><text x="${pl-6}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${t}</text>`;
+  const every=Math.ceil(n/(W<520?6:14));
+  diaData.forEach((x,i)=>{const w=Math.min(46,Math.max(2,bw*.7)),x0=pl+i*bw+(bw-w)/2;
+    s+=`<rect x="${x0}" y="${y(x.b)}" width="${w}" height="${y(0)-y(x.b)}" rx="2" fill="var(--b)"><title>${br(x.k)}: ${x.b} Barreto</title></rect>`;
+    s+=`<rect x="${x0}" y="${y(x.b+x.o)}" width="${w}" height="${y(x.b)-y(x.b+x.o)}" rx="2" fill="var(--p)"><title>${br(x.k)}: ${x.o} outras</title></rect>`;
+    if(bw>22)s+=`<text x="${x0+w/2}" y="${y(x.b+x.o)-5}" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">${x.b+x.o}</text>`;
+    if(i%every===0)s+=`<text x="${x0+w/2}" y="${H-7}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${x.k.slice(8)}/${x.k.slice(5,7)}</text>`});
+  svg.innerHTML=s}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+/* ---------- histórico ---------- */
+function renderHist(){const R=[...radares].reverse();
+  $('#tHist').innerHTML='<thead><tr><th>Data</th><th class="n">Visitas</th><th class="n">Barreto</th><th class="n">Fatia</th><th>Líder do dia</th><th class="n">Imobiliárias</th><th></th></tr></thead><tbody>'+
+  (R.length?R.map(r=>{const l=[...r.empresas].sort((a,b)=>b.n-a.n)[0];return`<tr><td class="n">${br(r.data)} ${DS[dow(r.data)]}</td><td class="n">${totR(r)}</td><td class="n">${barR(r)}</td><td class="n">${pct(barR(r),totR(r),1)}</td><td>${l?esc(l.nome)+' ('+l.n+')':''}</td><td class="n">${r.empresas.length}</td><td><div class="actions"><button class="btn ghost" data-ed="${esc(r.data)}">Abrir</button>${canWrite?`<button class="btn ghost" data-del="${esc(r.data)}">Excluir</button>`:''}</div></td></tr>`}).join('')
+  :'<tr><td colspan="7" class="empty">Nenhum radar salvo ainda. Cole o primeiro na aba "Lançar radar".</td></tr>')+'</tbody>'}
+$('#tHist').onclick=e=>{const ed=e.target.closest('[data-ed]'),de=e.target.closest('[data-del]');
+  if(ed){const r=radares.find(x=>x.data===ed.dataset.ed);if(!r)return;tab('lancar');$('#txt').value=r.texto||montaTexto(r);$('#dataR').value=r.data;mostra();window.scrollTo(0,0)}
+  if(de){const d=de.dataset.del;confirma(`Excluir o radar de ${br(d)}?`,'Os números desse dia saem da análise.','Excluir',async()=>{try{await apagar(d)}catch(err){}})}};
+function montaTexto(r){return`Radar – ${br(r.data)}\n\nTotal de visitas: ${totR(r)}\n\nEmpresas:\n`+r.empresas.map(e=>`• ${e.nome}: ${e.n}`).join('\n')+'\n\nCorretores Barreto:\n'+[...new Set((r.barreto||[]).map(x=>x.equipe))].map(eq=>`\n${eq}:\n`+r.barreto.filter(x=>x.equipe===eq).map(x=>`• ${x.corretor}: ${x.n}`).join('\n')).join('\n')}
+$('#btnCsv').onclick=async()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const lin=['data;tipo;imobiliaria;equipe;corretor;visitas'];radares.forEach(r=>{r.empresas.forEach(e=>lin.push([br(r.data),'Empresa',e.nome,'','',e.n].map(q).join(';')));(r.barreto||[]).forEach(c=>lin.push([br(r.data),'Corretor Barreto','Barreto',c.equipe,c.corretor,c.n].map(q).join(';')))});
+  try{await navigator.clipboard.writeText(lin.join('\n'));$('#toastCsv').textContent='Copiado! Cole no Excel ou Google Planilhas.'}catch(e){$('#toastCsv').textContent='Seu navegador bloqueou a cópia.'}setTimeout(()=>$('#toastCsv').textContent='',4000)};
+
+/* ---------- início ---------- */
+const h=(location.hash||'').slice(1);if(['analise','historico'].includes(h))tab(h);
+const timer=setTimeout(()=>{$('#status').textContent='Ainda carregando… se demorar, verifique a internet.'},10000);
+onSnapshot(collection(fs,COL),q=>{clearTimeout(timer);radares=q.docs.map(d=>({...d.data(),id:d.id})).filter(r=>typeof r.data==='string'&&Array.isArray(r.empresas));
+  $('#status').textContent=`${radares.length} radar${radares.length===1?'':'es'} salvo${radares.length===1?'':'s'}${radares.length?' · último: '+br(radares.map(r=>r.data).sort().pop()):''}`;refresh()},
+  ()=>{clearTimeout(timer);$('#status').textContent='Não foi possível carregar os dados agora.'});
+function aplicaAcesso(){$('#lock').hidden=canWrite;$('#txt').disabled=!canWrite;$('#btnSalvar').hidden=!canWrite;if(!$('#historico').hidden)renderHist()}
+$('#authBtn').onclick=async()=>{try{if(auth.currentUser)await signOut(auth);else{const pv=new GoogleAuthProvider();try{await signInWithPopup(auth,pv)}catch(e){if(/popup|cancel|operation-not-supported/i.test(e?.code||''))await signInWithRedirect(auth,pv);else throw e}}}catch(e){$('#who').textContent='Não foi possível entrar. Tente de novo.'}};
+getRedirectResult(auth).catch(()=>{});
+onAuthStateChanged(auth,async u=>{let ok=false;
+  if(u&&u.email){const em=u.email.toLowerCase();if(em===ADMIN_EMAIL)ok=true;else{try{const p=await getDoc(doc(fs,'users',em));ok=p.exists()&&p.data().ativo===true&&p.data().papel==='admin'}catch(e){}}}
+  canWrite=ok;$('#authBtn').textContent=u?'Sair':'Entrar (coordenação)';$('#who').textContent=u?(ok?'Coordenação: ':'Sem acesso para lançar: ')+u.email:'';aplicaAcesso()});
+aplicaAcesso();
+}
+</script>
+</body>
+</html>

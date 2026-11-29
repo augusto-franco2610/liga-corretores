@@ -12,3 +12,10 @@
     match /liga_obs/{id} {
       allow read, write: if isAdmin();
     }
+
+    // ===== Radar do plantão (Vale do Bosque) — app /radar =====
+    // Leitura aberta (sem login). Lançar e excluir radares: só administradores.
+    match /radar_vb/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }

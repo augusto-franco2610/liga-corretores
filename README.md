@@ -6,3 +6,8 @@ Lançar pontos, ver o histórico e cadastrar a equipe: só com login Google da c
 
 Usa o mesmo projeto Firebase do Painel de Clientes (coleções liga_corretores, liga_lancs e liga_obs).
 As regras completas estão em firestore.rules.
+
+## Radar do plantão (pasta /radar)
+App instalável no celular (augusto-franco2610.github.io/liga-corretores/radar/): cola-se o "Radar do plantão" do WhatsApp
+e ele mostra visitas por imobiliária, fatia da Barreto e ranking dos corretores. Coleção radar_vb no mesmo Firebase;
+leitura aberta, lançamento só para administradores.

@@ -1,0 +1,17 @@
+{
+  "name": "Radar do plantão · Vale do Bosque",
+  "short_name": "Radar VB",
+  "description": "Visitas do plantão do Vale do Bosque por imobiliária e por corretor da Barreto.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#163a28",
+  "theme_color": "#163a28",
+  "lang": "pt-BR",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
