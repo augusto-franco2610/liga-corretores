@@ -95,6 +95,8 @@ tr.me td{background:var(--soft);font-weight:600}
 .pleg li b,.pleg li em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.pleg li em{color:var(--mut);min-width:3.4em}
 .pleg li.me span,.pleg li.me b{color:var(--b);font-weight:700}
 @media(max-width:700px){.pie{grid-template-columns:1fr}.pfig{min-height:280px}}
+.eq{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}.eq::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--c)}
+.split100{display:flex;height:26px;border-radius:13px;overflow:hidden;margin:12px 0 4px}.split100 i{display:grid;place-items:center;color:#fff;font:700 13px Inter;font-style:normal;min-width:0;overflow:hidden;white-space:nowrap}
 pre,.scroll{overflow-x:auto}
 details summary{cursor:pointer;font-weight:600;min-height:32px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}nav button{padding:10px 12px}textarea{min-height:260px}}
@@ -154,7 +156,7 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
 <div class="card" style="margin-top:16px"><h3>Ranking de imobiliárias</h3><p class="sub">Soma do período, fatia do total, média por plantão e quantos dias cada uma apareceu.</p><div class="scroll"><table class="stack" id="tImob"></table></div></div>
 <div class="grid2">
 <div class="card"><h3>Corretores da Barreto</h3><p class="sub">Visitas trazidas no período, com a equipe de cada um.</p><div class="scroll"><table class="stack" id="tCor"></table></div></div>
-<div class="card"><h3>Barreto por equipe</h3><div id="bEq" class="bars"></div><h3 style="margin-top:22px">Fatia da Barreto por dia</h3><div id="bFatia" class="bars"></div></div>
+<div class="card"><h3>Barreto por gestor</h3><div id="bEq" class="bars"></div><h3 style="margin-top:22px">Fatia da Barreto por dia</h3><div id="bFatia" class="bars"></div></div>
 <div class="card"><h3>Média de visitas por dia da semana</h3><div id="bSem" class="bars"></div></div>
 </div>
 </section>
@@ -182,6 +184,9 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const key=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 const isBar=n=>key(n).startsWith('barreto');
 const br=d=>d?d.split('-').reverse().join('/'):'';
+const COR_EQ={mariana:'#d6457a',guilherme:'#2f6fd1'},EXTRA=['#14967f','#e08a1e','#7a52c7','#b0452f'],eqMap={};
+const corEq=e=>{const k=String(e||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();if(COR_EQ[k])return COR_EQ[k];if(!eqMap[k])eqMap[k]=EXTRA[Object.keys(eqMap).length%EXTRA.length];return eqMap[k]};
+const tagEq=e=>`<span class="eq" style="--c:${corEq(e)}">${esc(e)}</span>`;
 const DS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const dow=d=>new Date(d+'T12:00').getDay();
 const hoje=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
@@ -231,7 +236,7 @@ function mostra(){const t=$('#txt').value;if(!t.trim()){parsed=null;$('#confOk')
   $('#pEmp').innerHTML=emp.map(x=>`<div class="bar${isBar(x.nome)?' me':''}"><span class="l">${esc(x.nome)}</span><span class="t"><i style="width:${x.n*100/mx}%"></i></span><span class="n">${x.n}</span></div>`).join('')||'<p class="empty">Nenhuma empresa lida.</p>';
   const eqs=[...new Set(r.barreto.map(x=>x.equipe))];
   $('#sumBar').textContent=`Corretores Barreto (${r.barreto.reduce((a,x)=>a+x.n,0)} visitas)`;
-  $('#pBar').innerHTML=eqs.map(e=>`<p style="margin:10px 0 4px;font-weight:600">${esc(e)}</p><div class="bars" style="margin:0">${r.barreto.filter(x=>x.equipe===e).map(x=>`<div class="bar me"><span class="l">${esc(x.corretor)}</span><span class="t"><i style="width:${x.n*100/Math.max(1,...r.barreto.map(y=>y.n))}%"></i></span><span class="n">${x.n}</span></div>`).join('')}</div>`).join('')||'<p class="empty">Nenhum corretor da Barreto lido.</p>';
+  $('#pBar').innerHTML=eqs.map(e=>`<p style="margin:10px 0 4px">${tagEq(e)}</p><div class="bars" style="margin:0">${r.barreto.filter(x=>x.equipe===e).map(x=>`<div class="bar"><span class="l">${esc(x.corretor)}</span><span class="t"><i style="width:${x.n*100/Math.max(1,...r.barreto.map(y=>y.n))}%;background:${corEq(e)}"></i></span><span class="n">${x.n}</span></div>`).join('')}</div>`).join('')||'<p class="empty">Nenhum corretor da Barreto lido.</p>';
   $('#btnSalvar').disabled=!r.empresas.length}
 $('#txt').oninput=mostra;$('#dataR').onchange=()=>{const v=$('#txt').value;if(v)mostra()};
 
@@ -269,7 +274,7 @@ const num=(v,dec=1)=>Number(v).toFixed(dec).replace('.',',');
 const totR=r=>r.total||r.empresas.reduce((a,x)=>a+x.n,0);
 const barR=r=>r.empresas.filter(x=>isBar(x.nome)).reduce((a,x)=>a+x.n,0);
 function bars(el,rows,mxv){const mx=mxv||Math.max(1,...rows.map(r=>r[1]));
-  el.innerHTML=rows.length?rows.map(([l,n,lab,me])=>`<div class="bar${me?' me':''}"><span class="l" title="${esc(l)}">${esc(l)}</span><span class="t"><i style="width:${Math.min(100,n*100/mx)}%"></i></span><span class="n">${esc(lab??n)}</span></div>`).join(''):'<p class="empty">Sem radares no período.</p>'}
+  el.innerHTML=rows.length?rows.map(([l,n,lab,me,cor])=>`<div class="bar${me?' me':''}"><span class="l" title="${esc(l)}">${esc(l)}</span><span class="t"><i style="width:${Math.min(100,n*100/mx)}%${cor?';background:'+cor:''}"></i></span><span class="n">${esc(lab??n)}</span></div>`).join(''):'<p class="empty">Sem radares no período.</p>'}
 
 function renderAn(){
   const[a,z]=faixa();if(!$('#de').value&&a!=='0000'){$('#de').value=a;$('#ate').value=z}
@@ -289,10 +294,12 @@ function renderAn(){
     (rk.length?rk.map((x,i)=>`<tr class="${isBar(x.nome)?'me':''}"><td>${i+1}º</td><td>${esc(x.nome)}</td><td class="n">${x.n}</td><td class="n">${pct(x.n,tot,1)}</td><td class="n">${num(x.n/dias)}</td><td class="n">${x.dias} de ${dias}</td><td class="n">${x.max}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">Sem radares no período.</td></tr>')+'</tbody>';
   const cm=new Map();L.forEach(r=>(r.barreto||[]).forEach(c=>{const kk=key(c.corretor);const o=cm.get(kk)||{nome:c.corretor,eq:new Set(),n:0,dias:new Set()};o.n+=c.n;o.eq.add(c.equipe);o.dias.add(r.data);cm.set(kk,o)}));
   const cr=[...cm.values()].sort((x,y)=>y.n-x.n);const bt=cr.reduce((s,x)=>s+x.n,0);
-  $('#tCor').innerHTML='<thead><tr><th>#</th><th>Corretor</th><th>Equipe</th><th class="n">Visitas</th><th class="n">% da Barreto</th><th class="n">Dias com visita</th></tr></thead><tbody>'+
-    (cr.length?cr.map((x,i)=>`<tr><td>${i+1}º</td><td><b>${esc(x.nome)}</b></td><td>${esc([...x.eq].join(', '))}</td><td class="n">${x.n}</td><td class="n">${pct(x.n,bt)}</td><td class="n">${x.dias.size}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Sem visitas da Barreto no período.</td></tr>')+'</tbody>';
+  $('#tCor').innerHTML='<thead><tr><th>#</th><th>Corretor</th><th>Gestor</th><th class="n">Visitas</th><th class="n">% da Barreto</th><th class="n">Dias com visita</th></tr></thead><tbody>'+
+    (cr.length?cr.map((x,i)=>`<tr><td>${i+1}º</td><td><b>${esc(x.nome)}</b></td><td>${[...x.eq].map(tagEq).join(' ')}</td><td class="n">${x.n}</td><td class="n">${pct(x.n,bt)}</td><td class="n">${x.dias.size}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Sem visitas da Barreto no período.</td></tr>')+'</tbody>';
   const em=new Map();L.forEach(r=>(r.barreto||[]).forEach(c=>em.set(c.equipe,(em.get(c.equipe)||0)+c.n)));
-  bars($('#bEq'),[...em.entries()].sort((x,y)=>y[1]-x[1]).map(([e,n])=>[e,n,`${n}`,1]));
+  const eqs=[...em.entries()].sort((x,y)=>y[1]-x[1]),et=eqs.reduce((s,x)=>s+x[1],0);
+  bars($('#bEq'),eqs.map(([e,n])=>[e,n,`${n} · ${pct(n,et)}`,0,corEq(e)]));
+  $('#bEq').insertAdjacentHTML('afterbegin',et?`<div class="split100" role="img" aria-label="Divisão das visitas da Barreto por gestor">${eqs.map(([e,n])=>`<i style="width:${n*100/et}%;background:${corEq(e)}" title="${esc(e)}: ${n}">${n*100/et>=12?esc(e)+' '+pct(n,et):''}</i>`).join('')}</div>`:'');
   bars($('#bFatia'),L.slice(-14).map(r=>{const f=totR(r)?barR(r)*100/totR(r):0;return[`${br(r.data).slice(0,5)} ${DS[dow(r.data)]}`,f,pct(barR(r),totR(r)),1]}),Math.max(10,...L.map(r=>totR(r)?barR(r)*100/totR(r):0)));
   const sem=[1,2,3,4,5,6,0].map(d=>{const R=L.filter(r=>dow(r.data)===d);return[DS[d]+(R.length?` (${R.length})`:''),R.length?R.reduce((s,r)=>s+totR(r),0)/R.length:0]});
   bars($('#bSem'),dias?sem.map(([l,v])=>[l,v,v?num(v):'–']):[]);
