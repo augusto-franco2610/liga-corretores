@@ -113,7 +113,7 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
 <h1>Radar do plantão · Vale do Bosque</h1>
 <p>Cole o radar diário do WhatsApp e acompanhe as visitas por imobiliária, a fatia da Barreto e o ranking dos corretores.</p>
 <div class="status" id="status">Conectando…</div>
-<div class="status" style="opacity:.7;margin-top:-6px">Versão 3 · cores por gestor</div>
+<div class="status" style="opacity:.7;margin-top:-6px">Versão 4 · copiar para planilha</div>
 <div class="auth"><button id="authBtn" type="button">Entrar (coordenação)</button><span id="who"></span></div>
 <nav role="tablist">
 <button role="tab" data-tab="lancar" aria-selected="true">Lançar radar</button>
@@ -347,9 +347,13 @@ const ro=new ResizeObserver(draw);ro.observe(svg);
 /* ---------- histórico ---------- */
 function renderHist(){const R=[...radares].reverse();
   $('#tHist').innerHTML='<thead><tr><th>Data</th><th class="n">Visitas</th><th class="n">Barreto</th><th class="n">Fatia</th><th>Líder do dia</th><th class="n">Imobiliárias</th><th></th></tr></thead><tbody>'+
-  (R.length?R.map(r=>{const l=[...r.empresas].sort((a,b)=>b.n-a.n)[0];return`<tr><td class="n">${br(r.data)} ${DS[dow(r.data)]}</td><td class="n">${totR(r)}</td><td class="n">${barR(r)}</td><td class="n">${pct(barR(r),totR(r),1)}</td><td>${l?esc(l.nome)+' ('+l.n+')':''}</td><td class="n">${r.empresas.length}</td><td><div class="actions"><button class="btn ghost" data-ed="${esc(r.data)}">Abrir</button>${canWrite?`<button class="btn ghost" data-del="${esc(r.data)}">Excluir</button>`:''}</div></td></tr>`}).join('')
+  (R.length?R.map(r=>{const l=[...r.empresas].sort((a,b)=>b.n-a.n)[0];return`<tr><td class="n">${br(r.data)} ${DS[dow(r.data)]}</td><td class="n">${totR(r)}</td><td class="n">${barR(r)}</td><td class="n">${pct(barR(r),totR(r),1)}</td><td>${l?esc(l.nome)+' ('+l.n+')':''}</td><td class="n">${r.empresas.length}</td><td><div class="actions"><button class="btn ghost" data-ed="${esc(r.data)}">Abrir</button><button class="btn ghost" data-pl="${esc(r.data)}">Copiar p/ planilha</button>${canWrite?`<button class="btn ghost" data-del="${esc(r.data)}">Excluir</button>`:''}</div></td></tr>`}).join('')
   :'<tr><td colspan="7" class="empty">Nenhum radar salvo ainda. Cole o primeiro na aba "Lançar radar".</td></tr>')+'</tbody>'}
 $('#tHist').onclick=e=>{const ed=e.target.closest('[data-ed]'),de=e.target.closest('[data-del]');
+  const pl=e.target.closest('[data-pl]');if(pl){const r=radares.find(x=>x.data===pl.dataset.pl);if(!r)return;const d=br(r.data),L=[[d,'Total informado','','','',totR(r)]];
+    r.empresas.forEach(x=>L.push([d,'Empresa',x.nome,'','',x.n]));(r.barreto||[]).forEach(x=>L.push([d,'Corretor Barreto','Barreto',x.equipe,x.corretor,x.n]));
+    const tsv=L.map(l=>l.map(v=>String(v).replace(/[\t\n]/g,' ')).join('\t')).join('\n');
+    navigator.clipboard.writeText(tsv).then(()=>{pl.textContent='Copiado!';setTimeout(()=>pl.textContent='Copiar p/ planilha',2500)},()=>{pl.textContent='Não deu para copiar'});return}
   if(ed){const r=radares.find(x=>x.data===ed.dataset.ed);if(!r)return;tab('lancar');$('#txt').value=r.texto||montaTexto(r);$('#dataR').value=r.data;mostra();window.scrollTo(0,0)}
   if(de){const d=de.dataset.del;confirma(`Excluir o radar de ${br(d)}?`,'Os números desse dia saem da análise.','Excluir',async()=>{try{await apagar(d)}catch(err){}})}};
 function montaTexto(r){return`Radar – ${br(r.data)}\n\nTotal de visitas: ${totR(r)}\n\nEmpresas:\n`+r.empresas.map(e=>`• ${e.nome}: ${e.n}`).join('\n')+'\n\nCorretores Barreto:\n'+[...new Set((r.barreto||[]).map(x=>x.equipe))].map(eq=>`\n${eq}:\n`+r.barreto.filter(x=>x.equipe===eq).map(x=>`• ${x.corretor}: ${x.n}`).join('\n')).join('\n')}
