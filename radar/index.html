@@ -113,17 +113,17 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
 <h1>Radar do plantão · Vale do Bosque</h1>
 <p>Cole o radar diário do WhatsApp e acompanhe as visitas por imobiliária, a fatia da Barreto e o ranking dos corretores.</p>
 <div class="status" id="status">Conectando…</div>
-<div class="status" style="opacity:.7;margin-top:-6px">Versão 4 · copiar para planilha</div>
+<div class="status" style="opacity:.7;margin-top:-6px">Versão 5 · análise na abertura</div>
 <div class="auth"><button id="authBtn" type="button">Entrar (coordenação)</button><span id="who"></span></div>
 <nav role="tablist">
-<button role="tab" data-tab="lancar" aria-selected="true">Lançar radar</button>
-<button role="tab" data-tab="analise" aria-selected="false">Análise</button>
+<button role="tab" data-tab="analise" aria-selected="true">Análise</button>
+<button role="tab" data-tab="lancar" aria-selected="false">Lançar radar</button>
 <button role="tab" data-tab="historico" aria-selected="false">Histórico</button>
 </nav></div></header>
 
 <main class="band"><div class="wrap">
 
-<section id="lancar">
+<section id="lancar" hidden>
 <div class="lock" id="lock"><b>Só a coordenação lança radares.</b> Toque em "Entrar (coordenação)" lá em cima com o Google da coordenação. A análise e o histórico ficam abertos para todos.</div>
 <div class="split">
 <div class="card">
@@ -145,7 +145,7 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
 </div>
 </section>
 
-<section id="analise" hidden>
+<section id="analise">
 <div class="filters card">
 <div class="seg" id="per"><button data-p="7" aria-pressed="false">7 dias</button><button data-p="mes" aria-pressed="true">Este mês</button><button data-p="mesant" aria-pressed="false">Mês passado</button><button data-p="30" aria-pressed="false">30 dias</button><button data-p="tudo" aria-pressed="false">Tudo</button></div>
 <label>De<input type="date" id="de"></label><label>Até<input type="date" id="ate"></label>
@@ -362,7 +362,7 @@ $('#btnCsv').onclick=async()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
   try{await navigator.clipboard.writeText(lin.join('\n'));$('#toastCsv').textContent='Copiado! Cole no Excel ou Google Planilhas.'}catch(e){$('#toastCsv').textContent='Seu navegador bloqueou a cópia.'}setTimeout(()=>$('#toastCsv').textContent='',4000)};
 
 /* ---------- início ---------- */
-const h=(location.hash||'').slice(1);if(['analise','historico'].includes(h))tab(h);
+const h=(location.hash||'').slice(1);tab(['lancar','historico'].includes(h)?h:'analise');
 const timer=setTimeout(()=>{$('#status').textContent='Ainda carregando… se demorar, verifique a internet.'},10000);
 onSnapshot(collection(fs,COL),q=>{clearTimeout(timer);radares=q.docs.map(d=>({...d.data(),id:d.id})).filter(r=>typeof r.data==='string'&&Array.isArray(r.empresas));
   $('#status').textContent=`${radares.length} radar${radares.length===1?'':'es'} salvo${radares.length===1?'':'s'}${radares.length?' · último: '+br(radares.map(r=>r.data).sort().pop()):''}`;refresh()},
