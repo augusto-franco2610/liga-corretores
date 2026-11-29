@@ -113,6 +113,7 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
 <h1>Radar do plantão · Vale do Bosque</h1>
 <p>Cole o radar diário do WhatsApp e acompanhe as visitas por imobiliária, a fatia da Barreto e o ranking dos corretores.</p>
 <div class="status" id="status">Conectando…</div>
+<div class="status" style="opacity:.7;margin-top:-6px">Versão 3 · cores por gestor</div>
 <div class="auth"><button id="authBtn" type="button">Entrar (coordenação)</button><span id="who"></span></div>
 <nav role="tablist">
 <button role="tab" data-tab="lancar" aria-selected="true">Lançar radar</button>
@@ -177,7 +178,7 @@ const firebaseConfig={apiKey:"AIzaSyBvpt12SiwXXdUbcIu3G0O1d6v0hZZrzpk",authDomai
 const ADMIN_EMAIL="1imovjund@gmail.com",COL="radar_vb";
 const fbApp=initializeApp(firebaseConfig),fs=getFirestore(fbApp),auth=getAuth(fbApp);
 let canWrite=false;
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl){rl=true;location.reload()}})}
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
