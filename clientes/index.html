@@ -118,7 +118,7 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
 .sync{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .sync button{background:#ffffff;color:var(--band);border:0;border-radius:999px;padding:8px 16px;font:700 14px Inter;cursor:pointer;min-height:40px}
 .sync button:disabled{opacity:.6}
-#app[hidden]{display:none}
+[hidden]{display:none!important}
 @media(max-width:600px){.funnel .f{grid-template-columns:minmax(0,7.5em) 1fr 4.6em}.bar{grid-template-columns:minmax(0,7.5em) 1fr 3.2em}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
