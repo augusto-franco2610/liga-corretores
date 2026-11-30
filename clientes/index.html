@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clientes · Vale do Bosque</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#163a28">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Clientes VB">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: mesa de trabalho do coordenador — quem visitou, quem travou, quem cobrar.
+   IDEA: a planilha "Clientes Vale do Bosque" virando um quadro do plantão, no mesmo bosque do Radar e da Liga.
+   COLOUR and TYPE: verde-floresta (Barreto), cada estágio com cor própria; Sora + Inter.
+   LAYOUT: faixa título com abas; visão geral, lista de clientes, equipe e conferência da planilha. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7f2,#0c1611);--card:light-dark(#ffffff,#14231b);--ink:light-dark(#13241a,#e6efe8);--mut:light-dark(#5b6d62,#93a89a);
+--line:light-dark(#dbe4dc,#243a2d);--band:#163a28;--bandInk:#eef6ef;--b:#2f8a57;--p:#c98a2e;--acc:#e0573a;--soft:light-dark(#e9f2ea,#1b2f23)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4.5vw,44px)}h2{font-size:22px}h3{font-size:17px}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+header{background:var(--band);color:var(--bandInk);position:relative;overflow:hidden;padding-bottom:0;padding-top:max(clamp(20px,3vw,40px),calc(env(safe-area-inset-top) + 12px))}
+main{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.auth{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:13px;color:#b9d3c0}
+.auth button{background:#ffffff1f;color:#fff;border:1px solid #ffffff40;border-radius:999px;padding:8px 14px;font:600 14px Inter;cursor:pointer;min-height:40px}
+.lock{padding:18px;border-radius:14px;background:var(--soft);margin-bottom:16px}
+.lock[hidden]{display:none}
+header svg.trees{position:absolute;right:0;bottom:0;width:min(620px,70%);height:150px;pointer-events:none}
+header p{margin:6px 0 18px;color:#b9d3c0;max-width:52ch}
+.wrap{max-width:1240px;margin:0 auto;position:relative}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;color:#cfe3d5;border:0;border-radius:12px 12px 0 0;padding:12px 18px;font:600 16px Inter;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.status{font-size:13px;color:#b9d3c0;margin-bottom:10px}
+section[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
+label{display:grid;gap:5px;font-size:14px;font-weight:600}
+input,select,textarea{font:16px Inter;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+textarea{min-height:360px;resize:vertical;font:15px/1.45 Inter}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 14px;font:500 15px Inter;cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--b);border-color:var(--b);color:#fff}
+.btn{border:0;border-radius:12px;padding:12px 20px;font:600 16px Inter;cursor:pointer;min-height:44px;background:var(--b);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--acc)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toast{font-size:14px;color:var(--b);font-weight:600}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:16px;align-items:start}
+.chk{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px;font-size:14px}
+.chk li::before{content:"✓ ";color:var(--b);font-weight:700}.chk li.bad::before{content:"! ";color:var(--acc)}.chk li.bad{color:var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font:700 clamp(26px,3.4vw,36px)/1.1 Sora;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi.hl{background:var(--b);border-color:var(--b);color:#fff}.kpi.hl span{color:#dff0e5}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:16px;margin-top:16px}
+.fig{position:relative;min-height:280px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:6px 0 10px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.bars{display:grid;gap:8px;margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(0,10em) 1fr 3.6em;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:14px;background:var(--soft);border-radius:7px;overflow:hidden}.bar .t i{display:block;height:100%;background:var(--p);border-radius:7px}
+.bar .n{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar.me .l{font-weight:700;color:var(--b)}.bar.me .t i{background:var(--b)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.me td{background:var(--soft);font-weight:600}
+.up{color:var(--b);font-weight:600}.down{color:var(--acc);font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.filters label{font-weight:500}
+.empty{color:var(--mut);padding:16px 0}
+.sub{color:var(--mut);font-size:14px;margin:4px 0 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}
+.modal[hidden]{display:none}.modal .card{max-width:440px;width:100%}
+.pie{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center;margin-top:10px}
+.pfig{min-height:320px}
+.pleg{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.pleg li{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
+.pleg li i{width:14px;height:14px;border-radius:4px}.pleg li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pleg li b,.pleg li em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.pleg li em{color:var(--mut);min-width:3.4em}
+.pleg li.me span,.pleg li.me b{color:var(--b);font-weight:700}
+@media(max-width:700px){.pie{grid-template-columns:1fr}.pfig{min-height:280px}}
+.eq{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}.eq::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--c)}
+.split100{display:flex;height:26px;border-radius:13px;overflow:hidden;margin:12px 0 4px}.split100 i{display:grid;place-items:center;color:#fff;font:700 13px Inter;font-style:normal;min-width:0;overflow:hidden;white-space:nowrap}
+pre,.scroll{overflow-x:auto}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font:600 12px Inter;white-space:nowrap;background:color-mix(in srgb,var(--c) 16%,transparent);color:light-dark(color-mix(in srgb,var(--c) 75%,#000),color-mix(in srgb,var(--c) 70%,#fff))}
+.pill::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px;margin-top:14px}
+.cli{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:6px}
+.cli h3{font-size:17px;display:flex;justify-content:space-between;gap:8px;align-items:start}
+.cli .meta{font-size:14px;color:var(--mut)}.cli .meta b{color:var(--ink);font-weight:600}
+.cli .warn{font-size:13px;color:var(--acc);font-weight:600}
+.stackbar{display:flex;height:30px;border-radius:10px;overflow:hidden;margin:12px 0 8px;background:var(--soft)}
+.stackbar i{display:grid;place-items:center;color:#fff;font:700 13px Inter;font-style:normal;min-width:0;overflow:hidden;white-space:nowrap}
+.funnel{display:grid;gap:10px;margin-top:12px}
+.funnel .f{display:grid;grid-template-columns:minmax(0,11em) 1fr 5.5em;gap:10px;align-items:center;font-size:14px}
+.funnel .f .t{height:26px;background:var(--soft);border-radius:8px;overflow:hidden}.funnel .f .t i{display:block;height:100%;background:var(--b);border-radius:8px}
+.funnel .f .n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.funnel .f small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.todo{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:0}
+.todo li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.todo li span{color:var(--mut);font-size:13px}.todo li em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;align-self:center}
+.alert{display:grid;gap:4px;padding:12px 14px;border-left:4px solid var(--acc);background:var(--card);border-radius:0 12px 12px 0;margin-top:10px;font-size:14px}
+.alert.ok{border-color:var(--b)}
+.sync{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.sync button{background:#ffffff;color:var(--band);border:0;border-radius:999px;padding:8px 16px;font:700 14px Inter;cursor:pointer;min-height:40px}
+.sync button:disabled{opacity:.6}
+#app[hidden]{display:none}
+@media(max-width:600px){.funnel .f{grid-template-columns:minmax(0,7.5em) 1fr 4.6em}.bar{grid-template-columns:minmax(0,7.5em) 1fr 3.2em}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band">
+<svg class="trees" viewBox="0 0 620 150" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<defs><g id="tr"><path d="M0 0 L-26 52 L-12 52 L-34 96 L-14 96 L-40 140 L40 140 L14 96 L34 96 L12 52 L26 52 Z"/></g></defs>
+<g fill="#1f4d35"><use href="#tr" x="60" y="22"/><use href="#tr" x="170" y="6"/><use href="#tr" x="300" y="16"/><use href="#tr" x="430" y="0"/><use href="#tr" x="560" y="12"/></g>
+<g fill="#2a6646"><use href="#tr" x="115" y="40"/><use href="#tr" x="240" y="34"/><use href="#tr" x="370" y="44"/><use href="#tr" x="500" y="30"/></g>
+<rect x="0" y="146" width="620" height="4" fill="#0f2a1c"/></svg>
+<div class="wrap">
+<h1>Clientes · Vale do Bosque</h1>
+<p>Tudo da planilha "Clientes Vale do Bosque": quem visitou, em que estágio está, renda, corretor e gerente — e quem precisa de cobrança.</p>
+<div class="auth"><button id="authBtn" type="button">Entrar com Google</button><span id="who"></span></div>
+<div class="sync" id="syncBox" hidden><button id="syncBtn" type="button">Atualizar da planilha</button><span class="status" id="syncTxt" style="margin:0"></span></div>
+<div class="status" id="status">Conectando…</div>
+<nav role="tablist" id="nav" hidden>
+<button role="tab" data-tab="geral" aria-selected="true">Visão geral</button>
+<button role="tab" data-tab="lista" aria-selected="false">Clientes</button>
+<button role="tab" data-tab="equipe" aria-selected="false">Equipe</button>
+<button role="tab" data-tab="conf" aria-selected="false">Conferência</button>
+</nav></div></header>
+
+<main class="band"><div class="wrap">
+<div class="lock" id="lock"><b>Painel restrito.</b> <span id="lockTxt">Entre com o Google da coordenação para ver os clientes. Os dados ficam protegidos no Firebase e não aparecem para quem não tem acesso.</span></div>
+
+<div id="app" hidden>
+<div class="filters card">
+<label style="flex:1 1 160px">Gerente<select id="fGer"></select></label>
+<label style="flex:1 1 160px">Corretor<select id="fCor"></select></label>
+</div>
+
+<section id="geral">
+<div class="kpis" id="kpis"></div>
+<div class="grid2" style="margin-top:0">
+<div class="card"><h3>Funil</h3><p class="sub">Da lista de clientes até quem já está decidindo.</p><div class="funnel" id="funil"></div></div>
+<div class="card"><h3>Estágio dos clientes</h3><p class="sub">Último estágio registrado na aba "Visita efetuada".</p><div class="stackbar" id="stBar"></div><div class="bars" id="stBars"></div></div>
+</div>
+<div class="grid2">
+<div class="card"><h3>Quem cobrar primeiro</h3><p class="sub">Visitaram e ainda não fecharam a pasta — os mais antigos no topo.</p><ul class="todo" id="todo"></ul></div>
+<div class="card"><h3>Ainda não visitaram</h3><p class="sub">Estão na lista de clientes, sem visita registrada.</p><ul class="todo" id="semVis"></ul></div>
+</div>
+<div class="grid2">
+<div class="card"><h3>Renda informada</h3><p class="sub" id="rendaTxt"></p><div class="bars" id="rendaBars"></div></div>
+<div class="card"><h3>Visitas por dia</h3><div class="bars" id="diaBars"></div><h3 style="margin-top:22px">Visitas por dia da semana</h3><div class="bars" id="semBars"></div></div>
+</div>
+</section>
+
+<section id="lista" hidden>
+<div class="filters card" style="margin-top:14px">
+<label style="flex:2 1 220px">Buscar<input id="q" type="search" placeholder="Nome do cliente"></label>
+<label style="flex:1 1 180px">Estágio<select id="fEst"></select></label>
+<label style="flex:1 1 160px">Ordenar<select id="ord"><option value="visita">Visita mais recente</option><option value="antiga">Visita mais antiga</option><option value="nome">Nome</option><option value="renda">Maior renda</option></select></label>
+</div>
+<p class="sub" id="listaTxt" style="margin-top:12px"></p>
+<div class="cards" id="cards"></div>
+</section>
+
+<section id="equipe" hidden>
+<div class="card" style="margin-top:14px"><h3>Por gerente</h3><div class="scroll"><table class="stack" id="tGer"></table></div></div>
+<div class="card" style="margin-top:16px"><h3>Por corretor</h3><p class="sub">Clientes na carteira, quantos visitaram, em que estágio estão e renda média.</p><div class="scroll"><table class="stack" id="tCor"></table></div></div>
+</section>
+
+<section id="conf" hidden>
+<div class="card" style="margin-top:14px"><h3>Conferência da planilha</h3><p class="sub">Pontos para acertar na planilha, para os números ficarem certos. Depois de corrigir, toque em "Atualizar da planilha".</p><div id="alertas"></div></div>
+</section>
+</div>
+</div></main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyBvpt12SiwXXdUbcIu3G0O1d6v0hZZrzpk",authDomain:"painel-clientes-9e7c1.firebaseapp.com",projectId:"painel-clientes-9e7c1",storageBucket:"painel-clientes-9e7c1.firebasestorage.app",messagingSenderId:"195889851776",appId:"1:195889851776:web:fbaac0a6fd16ca9a95e565"};
+const ADMIN_EMAIL="1imovjund@gmail.com",SHEET_ID="1iZCI0ss9onch5fPmFmrgiy1OO2j3bbcyVdzieI8DIug",SCOPE="https://www.googleapis.com/auth/spreadsheets.readonly";
+const fbApp=initializeApp(firebaseConfig),fs=getFirestore(fbApp),auth=getAuth(fbApp);
+const SNAP=doc(fs,'clientes_vb','planilha');
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const brl=n=>n==null?'—':n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const pct=(a,b)=>b?Math.round(a*100/b)+'%':'—';
+const br=d=>d?d.split('-').reverse().join('/'):'';
+const hoje=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const dias=d=>d?Math.round((new Date(hoje()+'T12:00')-new Date(d+'T12:00'))/864e5):null;
+const DS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+
+/* estágios: ordem do funil e cores */
+const EST=[
+ {k:'sem visita',n:'Sem visita',c:'#8a9a90'},
+ {k:'sem perfil',n:'Sem perfil',c:'#e0573a'},
+ {k:'aguardando documentacao',n:'Aguardando documentação',c:'#c98a2e'},
+ {k:'em analise',n:'Em análise',c:'#2f6fd1'},
+ {k:'decidindo',n:'Decidindo',c:'#7a52c7'},
+ {k:'aprovado',n:'Aprovado',c:'#14967f'},
+ {k:'pasta completa',n:'Pasta completa',c:'#14967f'},
+ {k:'vendido',n:'Vendido',c:'#2f8a57'},
+ {k:'venda',n:'Vendido',c:'#2f8a57'}];
+const EXTRA=['#b0452f','#d6457a','#5a7d2a','#6b6b9a'];let extraMap={};
+function est(s){const k=key(s)||'sem estagio';const f=EST.find(e=>e.k===k);if(f)return f;
+  if(!extraMap[k])extraMap[k]={k,n:String(s).trim()||'Sem estágio',c:EXTRA[Object.keys(extraMap).length%EXTRA.length]};return extraMap[k]}
+const ordEst=e=>{const i=EST.findIndex(x=>x.n===e.n);return i<0?50:i};
+const avancado=e=>['em analise','decidindo','aprovado','pasta completa','vendido','venda'].includes(e.k);
+const pill=e=>`<span class="pill" style="--c:${e.c}">${esc(e.n)}</span>`;
+
+/* ---------- leitura da planilha ---------- */
+function col(head,...names){const h=head.map(key);for(const n of names){const i=h.indexOf(key(n));if(i>=0)return i}for(const n of names){const i=h.findIndex(x=>x.includes(key(n)));if(i>=0)return i}return -1}
+function dataISO(v){if(v==null||v==='')return'';if(typeof v==='number'){const d=new Date(Date.UTC(1899,11,30)+v*864e5);return d.toISOString().slice(0,10)}
+  const m=String(v).trim().match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);if(m){let y=m[3]?+m[3]:new Date().getFullYear();if(y<100)y+=2000;return`${y}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`}
+  const m2=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);return m2?m2[0]:''}
+function num(v){if(v==null||v==='')return null;if(typeof v==='number')return v;let s=String(v).replace(/[^\d,.-]/g,'');if(!s)return null;
+  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/\.\d{3}$/.test(s))s=s.replace(/\./g,'');const n=parseFloat(s);return isFinite(n)?n:null}
+
+function montar(raw){extraMap={};
+  const C=raw.clientes||[],V=raw.visitas||[];const hc=C[0]||[],hv=V[0]||[];
+  const ic={n:col(hc,'Cliente','Nome'),c:col(hc,'Corretor'),g:col(hc,'Gerente','Gestor'),v:col(hc,'Visita')};
+  const iv={d:col(hv,'Data da visita','Data'),n:col(hv,'Cliente','Nome'),r:col(hv,'Renda'),e:col(hv,'Estágio','Estagio','Status'),c:col(hv,'Corretor'),g:col(hv,'Gerente','Gestor')};
+  const g=(r,i)=>i<0?'':String(r[i]??'').trim();
+  const clientes=[],alertas=[];
+  C.slice(1).forEach((r,ix)=>{const nome=g(r,ic.n);if(!nome)return;clientes.push({nome,corretor:g(r,ic.c),gerente:g(r,ic.g),marcaVisita:g(r,ic.v),linha:ix+2,origem:'lista',visitas:[],alertas:[]})});
+  // nomes repetidos na lista
+  const cont={};clientes.forEach(c=>{const k=key(c.nome);cont[k]=(cont[k]||0)+1});
+  Object.entries(cont).filter(([,n])=>n>1).forEach(([k])=>{const l=clientes.filter(c=>key(c.nome)===k);
+    alertas.push({t:`Nome repetido na lista: "${l[0].nome}"`,d:`Aparece ${l.length} vezes na aba Clientes (${l.map(c=>c.corretor||'sem corretor').join(', ')}). Se forem pessoas diferentes, coloque o sobrenome para o painel ligar cada visita ao cliente certo.`})});
+  V.slice(1).forEach((r,ix)=>{const nome=g(r,iv.n);if(!nome)return;
+    const v={data:dataISO(r[iv.d]),dataTxt:g(r,iv.d),nome,renda:num(r[iv.r]),estagio:g(r,iv.e),corretor:g(r,iv.c),gerente:g(r,iv.g),linha:ix+2};
+    const cand=clientes.filter(c=>key(c.nome)===key(nome));
+    let alvo=cand.find(c=>key(c.corretor)===key(v.corretor))||cand.find(c=>key(c.gerente)===key(v.gerente))||cand[0];
+    if(!alvo){alvo={nome,corretor:v.corretor,gerente:v.gerente,origem:'visita',linha:null,visitas:[],alertas:[]};clientes.push(alvo);
+      alertas.push({t:`${nome} visitou, mas não está na lista de clientes`,d:`Linha ${v.linha} da aba "Visita efetuada" (${v.corretor||'sem corretor'}). Inclua na aba Clientes.`});
+      alvo.alertas.push('Fora da aba Clientes')}
+    else if(v.corretor&&alvo.corretor&&key(v.corretor)!==key(alvo.corretor)){
+      alertas.push({t:`Corretor diferente para ${nome}`,d:`Na aba Clientes está com ${alvo.corretor}; na visita (linha ${v.linha}) está com ${v.corretor}. Confira qual é o certo.`});
+      alvo.alertas.push(`Corretor na visita: ${v.corretor}`)}
+    if(!v.data){alertas.push({t:`Visita sem data: ${nome}`,d:`Linha ${v.linha} da aba "Visita efetuada". Sem a data, ela não entra nos gráficos por dia nem na fila de cobrança.`});alvo.alertas.push('Visita sem data')}
+    if(v.renda==null){alertas.push({t:`Visita sem renda: ${nome}`,d:`Linha ${v.linha} da aba "Visita efetuada".`});alvo.alertas.push('Sem renda informada')}
+    if(!v.estagio)alertas.push({t:`Visita sem estágio: ${nome}`,d:`Linha ${v.linha} da aba "Visita efetuada".`});
+    alvo.visitas.push(v)});
+  clientes.forEach(c=>{c.visitas.sort((a,b)=>(a.data||'0').localeCompare(b.data||'0'));const u=c.visitas[c.visitas.length-1];
+    c.ultima=u||null;c.data=u?.data||'';c.renda=[...c.visitas].reverse().find(v=>v.renda!=null)?.renda??null;
+    c.est=u?est(u.estagio||'Sem estágio'):est('Sem visita');c.corretorAtual=u?.corretor||c.corretor;c.gerenteAtual=u?.gerente||c.gerente;c.dias=dias(c.data)});
+  return{clientes,alertas}}
+
+/* ---------- estado ---------- */
+let base=null,meta=null,tabAtual='geral';
+function filtrados(){const g=$('#fGer').value,c=$('#fCor').value;
+  return base.clientes.filter(x=>(!g||key(x.gerenteAtual)===g)&&(!c||key(x.corretorAtual)===c))}
+function opts(sel,vals,todos){const cur=sel.value;const m=new Map();vals.filter(Boolean).forEach(v=>{if(!m.has(key(v)))m.set(key(v),v)});
+  sel.innerHTML=`<option value="">${todos}</option>`+[...m].sort((a,b)=>a[1].localeCompare(b[1],'pt-BR')).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('');
+  if([...sel.options].some(o=>o.value===cur))sel.value=cur}
+function bars(el,rows,cor){const mx=Math.max(1,...rows.map(r=>r[1]));
+  el.innerHTML=rows.length?rows.map(([l,n,t,c])=>`<div class="bar"><span class="l" title="${esc(l)}">${esc(l)}</span><span class="t"><i style="width:${n/mx*100}%;background:${c||cor||'var(--b)'}"></i></span><span class="n">${t??n}</span></div>`).join(''):'<p class="empty">Nada por aqui.</p>'}
+
+function render(){if(!base)return;
+  opts($('#fGer'),base.clientes.map(c=>c.gerenteAtual),'Todos os gerentes');
+  const g=$('#fGer').value;opts($('#fCor'),base.clientes.filter(c=>!g||key(c.gerenteAtual)===g).map(c=>c.corretorAtual),'Todos os corretores');
+  const L=filtrados();renderGeral(L);renderLista(L);renderEquipe(L);renderConf()}
+
+function renderGeral(L){
+  const lista=L.filter(c=>c.origem==='lista').length,vis=L.filter(c=>c.visitas.length),comPerfil=vis.filter(c=>c.est.k!=='sem perfil'),
+    agDoc=L.filter(c=>c.est.k==='aguardando documentacao'),av=L.filter(c=>avancado(c.est));
+  const rendas=vis.map(c=>c.renda).filter(n=>n!=null).sort((a,b)=>a-b);
+  const med=rendas.length?(rendas.length%2?rendas[(rendas.length-1)/2]:(rendas[rendas.length/2-1]+rendas[rendas.length/2])/2):null;
+  const nVis=L.reduce((a,c)=>a+c.visitas.length,0);
+  $('#kpis').innerHTML=[
+    ['hl',L.length,'clientes no total'],
+    ['',`${vis.length}`,`visitaram (${pct(vis.length,L.length)})`],
+    ['',agDoc.length,'aguardando documentação'],
+    ['',av.length,'em análise ou decidindo'],
+    ['',brl(med),'renda mediana de quem visitou'],
+    ['',nVis,'visitas registradas']].map(([c,b,s])=>`<div class="kpi ${c}"><b>${b}</b><span>${s}</span></div>`).join('');
+  const fz=[['Na lista de clientes',lista||L.length,'aba Clientes'],['Visitaram',vis.length,'com visita registrada'],['Com perfil',comPerfil.length,'tiraram "Sem perfil"'],['Em análise ou decidindo',av.length,'passaram da documentação']];
+  const top=Math.max(1,...fz.map(f=>f[1]));
+  $('#funil').innerHTML=fz.map(([l,n,s],i)=>`<div class="f"><span>${esc(l)}<small>${esc(s)}</small></span><span class="t"><i style="width:${n/top*100}%;opacity:${1-i*.15}"></i></span><span class="n">${n}${i?`<small>${pct(n,fz[i-1][1])} da etapa anterior</small>`:''}</span></div>`).join('');
+  const st={};L.forEach(c=>{(st[c.est.n]??={e:c.est,n:0}).n++});const sl=Object.values(st).sort((a,b)=>ordEst(a.e)-ordEst(b.e));
+  $('#stBar').innerHTML=sl.map(s=>`<i style="width:${s.n/L.length*100}%;background:${s.e.c}" title="${esc(s.e.n)}: ${s.n}">${s.n/L.length>=.08?s.n:''}</i>`).join('');
+  bars($('#stBars'),sl.map(s=>[s.e.n,s.n,`${s.n} · ${pct(s.n,L.length)}`,s.e.c]));
+  const fila=vis.filter(c=>!avancado(c.est)&&c.est.k!=='sem perfil').sort((a,b)=>(a.data||'9').localeCompare(b.data||'9'));
+  $('#todo').innerHTML=fila.length?fila.map(c=>`<li><div><b>${esc(c.nome)}</b> ${pill(c.est)}<br><span>${esc(c.corretorAtual)} · ${esc(c.gerenteAtual)} · renda ${brl(c.renda)}</span></div><em>${c.dias==null?'sem data':c.dias===0?'hoje':c.dias===1?'há 1 dia':`há ${c.dias} dias`}</em></li>`).join(''):'<li class="empty">Ninguém travado. 🌳</li>';
+  const sv=L.filter(c=>!c.visitas.length).sort((a,b)=>a.corretor.localeCompare(b.corretor,'pt-BR')||a.nome.localeCompare(b.nome,'pt-BR'));
+  $('#semVis').innerHTML=sv.length?sv.map(c=>`<li><div><b>${esc(c.nome)}</b><br><span>${esc(c.corretor||'sem corretor')} · ${esc(c.gerente||'sem gerente')}</span></div><em></em></li>`).join(''):'<li class="empty">Todos já visitaram.</li>';
+  const FX=[['Até R$ 3 mil',0,3000],['R$ 3 a 5 mil',3000.01,5000],['R$ 5 a 8 mil',5000.01,8000],['R$ 8 a 12 mil',8000.01,12000],['Acima de R$ 12 mil',12000.01,1e12]];
+  bars($('#rendaBars'),FX.map(([l,a,b])=>[l,rendas.filter(n=>n>=a&&n<=b).length]));
+  const media=rendas.length?rendas.reduce((a,b)=>a+b,0)/rendas.length:null;
+  $('#rendaTxt').textContent=rendas.length?`${rendas.length} de ${vis.length} visitas com renda · média ${brl(media)} · menor ${brl(rendas[0])} · maior ${brl(rendas[rendas.length-1])}`:'Nenhuma renda informada ainda.';
+  const vv=L.flatMap(c=>c.visitas).filter(v=>v.data);const pd={},ps=[0,0,0,0,0,0,0];vv.forEach(v=>{pd[v.data]=(pd[v.data]||0)+1;ps[new Date(v.data+'T12:00').getDay()]++});
+  bars($('#diaBars'),Object.keys(pd).sort().map(d=>[`${DS[new Date(d+'T12:00').getDay()]} ${br(d).slice(0,5)}`,pd[d]]),'var(--p)');
+  bars($('#semBars'),[1,2,3,4,5,6,0].map(i=>[DS[i],ps[i]]).filter(r=>r[1]),'var(--p)')}
+
+function renderLista(L){
+  const st={};L.forEach(c=>st[c.est.n]=c.est);const sel=$('#fEst'),cur=sel.value;
+  sel.innerHTML='<option value="">Todos</option>'+Object.values(st).sort((a,b)=>ordEst(a)-ordEst(b)).map(e=>`<option>${esc(e.n)}</option>`).join('');
+  if([...sel.options].some(o=>o.value===cur))sel.value=cur;
+  const q=key($('#q').value),fe=sel.value,o=$('#ord').value;
+  let R=L.filter(c=>(!q||key(c.nome).includes(q))&&(!fe||c.est.n===fe));
+  const s={visita:(a,b)=>(b.data||'').localeCompare(a.data||''),antiga:(a,b)=>(a.data||'9').localeCompare(b.data||'9'),nome:(a,b)=>a.nome.localeCompare(b.nome,'pt-BR'),renda:(a,b)=>(b.renda??-1)-(a.renda??-1)}[o];
+  R.sort((a,b)=>s(a,b)||a.nome.localeCompare(b.nome,'pt-BR'));
+  $('#listaTxt').textContent=`${R.length} cliente${R.length===1?'':'s'}`;
+  $('#cards').innerHTML=R.map(c=>`<article class="cli"><h3><span>${esc(c.nome)}</span>${pill(c.est)}</h3>
+    <div class="meta">Corretor <b>${esc(c.corretorAtual||'—')}</b> · Gerente <b>${esc(c.gerenteAtual||'—')}</b></div>
+    <div class="meta">${c.visitas.length?`Visita <b>${c.data?br(c.data):'sem data'}</b>${c.dias!=null?` (${c.dias===0?'hoje':c.dias===1?'há 1 dia':'há '+c.dias+' dias'})`:''}${c.visitas.length>1?` · ${c.visitas.length} visitas`:''}`:'Ainda não visitou'} · Renda <b>${brl(c.renda)}</b></div>
+    ${c.alertas.map(a=>`<div class="warn">! ${esc(a)}</div>`).join('')}</article>`).join('')||'<p class="empty">Nenhum cliente com esse filtro.</p>'}
+
+function linhaEq(nome,G,extra){const v=G.filter(c=>c.visitas.length),r=v.map(c=>c.renda).filter(n=>n!=null);
+  const n=k=>G.filter(c=>c.est.k===k).length;
+  return`<tr><td><b>${esc(nome)}</b></td>${extra??''}<td class="n">${G.length}</td><td class="n">${v.length}</td><td class="n">${pct(v.length,G.length)}</td><td class="n">${n('aguardando documentacao')}</td><td class="n">${G.filter(c=>avancado(c.est)).length}</td><td class="n">${n('sem perfil')}</td><td class="n">${brl(r.length?r.reduce((a,b)=>a+b,0)/r.length:null)}</td></tr>`}
+function renderEquipe(L){const H=x=>`<tr><th>${x}</th>${x==='Corretor'?'<th>Gerente</th>':''}<th class="n">Clientes</th><th class="n">Visitaram</th><th class="n">% visita</th><th class="n">Aguard. doc.</th><th class="n">Análise/decidindo</th><th class="n">Sem perfil</th><th class="n">Renda média</th></tr>`;
+  const grp=(f)=>{const m=new Map();L.forEach(c=>{const k=key(f(c))||'—';if(!m.has(k))m.set(k,{nome:f(c)||'—',G:[]});m.get(k).G.push(c)});return[...m.values()].sort((a,b)=>b.G.length-a.G.length||a.nome.localeCompare(b.nome,'pt-BR'))};
+  $('#tGer').innerHTML=H('Gerente')+grp(c=>c.gerenteAtual).map(x=>linhaEq(x.nome,x.G)).join('');
+  $('#tCor').innerHTML=H('Corretor')+grp(c=>c.corretorAtual).map(x=>linhaEq(x.nome,x.G,`<td>${esc([...new Set(x.G.map(c=>c.gerenteAtual))].join(', '))}</td>`)).join('')}
+
+function renderConf(){const A=base.alertas;
+  $('#alertas').innerHTML=A.length?A.map(a=>`<div class="alert"><b>${esc(a.t)}</b><span class="sub" style="margin:0">${esc(a.d)}</span></div>`).join(''):'<div class="alert ok"><b>Planilha em ordem.</b><span class="sub" style="margin:0">Todas as visitas estão ligadas a um cliente da lista, com data, renda e estágio.</span></div>';
+  $('nav [data-tab=conf]').textContent=A.length?`Conferência (${A.length})`:'Conferência'}
+
+/* ---------- abas e filtros ---------- */
+function tab(n){tabAtual=n;$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===n));['geral','lista','equipe','conf'].forEach(s=>$('#'+s).hidden=s!==n);history.replaceState(null,'','#'+n)}
+$$('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$('#fGer').onchange=()=>{$('#fCor').value='';render()};$('#fCor').onchange=render;
+['#q','#fEst','#ord'].forEach(s=>$(s).addEventListener('input',()=>renderLista(filtrados())));
+{const h=(location.hash||'').slice(1);tab(['lista','equipe','conf'].includes(h)?h:'geral')}
+
+/* ---------- sincronizar com a planilha ---------- */
+let isAdmin=false,unsub=null;
+function tokenSalvo(){try{const t=JSON.parse(sessionStorage.getItem('vbSheetTok')||'null');return t&&t.exp>Date.now()?t.tok:null}catch(e){return null}}
+async function lerPlanilha(tok){
+  const u=`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchGet?valueRenderOption=FORMATTED_VALUE&ranges=${encodeURIComponent('Clientes!A1:Z2000')}&ranges=${encodeURIComponent("'Visita efetuada'!A1:Z2000")}`;
+  const r=await fetch(u,{headers:{Authorization:'Bearer '+tok}});
+  if(!r.ok){const j=await r.json().catch(()=>({}));const e=new Error(j?.error?.message||('HTTP '+r.status));e.status=r.status;throw e}
+  const j=await r.json();return{clientes:j.valueRanges?.[0]?.values||[],visitas:j.valueRanges?.[1]?.values||[]}}
+async function sincronizar(interativo){
+  const btn=$('#syncBtn');btn.disabled=true;$('#syncTxt').textContent='Lendo a planilha…';
+  try{let tok=tokenSalvo();
+    if(!tok){if(!interativo){$('#syncTxt').textContent='';btn.disabled=false;return}
+      const pv=new GoogleAuthProvider();pv.addScope(SCOPE);pv.setCustomParameters({login_hint:auth.currentUser?.email||ADMIN_EMAIL});
+      const res=await signInWithPopup(auth,pv);tok=GoogleAuthProvider.credentialFromResult(res)?.accessToken;
+      if(!tok)throw new Error('O Google não liberou a leitura da planilha.');
+      try{sessionStorage.setItem('vbSheetTok',JSON.stringify({tok,exp:Date.now()+50*60e3}))}catch(e){}}
+    const raw=await lerPlanilha(tok);
+    await setDoc(SNAP,{json:JSON.stringify(raw),em:new Date().toISOString(),por:auth.currentUser?.email||''});
+    $('#syncTxt').textContent='Planilha atualizada agora.'}
+  catch(e){if(e.status===401){try{sessionStorage.removeItem('vbSheetTok')}catch(_){}}
+    $('#syncTxt').textContent=/popup-closed|cancel/i.test(e?.code||'')?'Atualização cancelada.':'Não consegui ler a planilha: '+(e.message||e)}
+  btn.disabled=false}
+$('#syncBtn').onclick=()=>sincronizar(true);
+
+/* ---------- login e dados ---------- */
+$('#authBtn').onclick=async()=>{try{if(auth.currentUser)await signOut(auth);else{const pv=new GoogleAuthProvider();try{await signInWithPopup(auth,pv)}catch(e){if(/popup|cancel|operation-not-supported/i.test(e?.code||''))await signInWithRedirect(auth,pv);else throw e}}}catch(e){$('#who').textContent='Não foi possível entrar. Tente de novo.'}};
+getRedirectResult(auth).catch(()=>{});
+onAuthStateChanged(auth,async u=>{
+  if(unsub){unsub();unsub=null}base=null;$('#app').hidden=true;$('#nav').hidden=true;$('#syncBox').hidden=true;$('#lock').hidden=false;
+  $('#authBtn').textContent=u?'Sair':'Entrar com Google';$('#who').textContent=u?u.email:'';
+  if(!u){$('#status').textContent='';$('#lockTxt').textContent='Entre com o Google da coordenação para ver os clientes. Os dados ficam protegidos no Firebase e não aparecem para quem não tem acesso.';return}
+  const em=(u.email||'').toLowerCase();isAdmin=em===ADMIN_EMAIL;
+  if(!isAdmin){try{const p=await getDoc(doc(fs,'users',em));isAdmin=p.exists()&&p.data().ativo===true&&p.data().papel==='admin'}catch(e){}}
+  $('#syncBox').hidden=!isAdmin;$('#status').textContent='Carregando clientes…';
+  unsub=onSnapshot(SNAP,s=>{
+    if(!s.exists()){$('#status').textContent='';$('#lockTxt').textContent=isAdmin?'Ainda não há dados. Toque em "Atualizar da planilha" lá em cima para puxar a planilha pela primeira vez.':'A coordenação ainda não carregou a planilha.';return}
+    const d=s.data();meta=d;try{base=montar(JSON.parse(d.json))}catch(e){$('#status').textContent='Dados com problema. Atualize da planilha.';return}
+    const t=new Date(d.em);$('#status').textContent=`Planilha lida em ${t.toLocaleDateString('pt-BR')} às ${t.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}${d.por?' por '+d.por:''}`;
+    $('#lock').hidden=true;$('#app').hidden=false;$('#nav').hidden=false;render()},
+   e=>{$('#status').textContent='';$('#lockTxt').textContent=`Sua conta (${u.email}) não tem acesso a este painel. Peça para a coordenação liberar.`});
+  if(isAdmin&&tokenSalvo())sincronizar(false)});
+</script>
+</body>
+</html>

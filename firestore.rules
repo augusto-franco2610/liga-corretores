@@ -79,5 +79,13 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
     }
+    // ===== Clientes Vale do Bosque — painel /clientes =====
+    // Nomes e renda de clientes: leitura só para administradores, gestores e visualizadores ativos.
+    // Gravação (sincronizar a planilha): só administradores.
+    match /clientes_vb/{id} {
+      allow read: if isAdmin() || isViewer()
+        || (isMember() && get(profilePath()).data.papel == 'gestor');
+      allow write: if isAdmin();
+    }
   }
 }
